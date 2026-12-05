@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 问题讨论与经验分享
+    url: https://github.com/luckjokerwang/BiliFlow/discussions
+    about: 使用技巧、配置项交流、非 Bug 类问题
+  - name: 📖 更新日志
+    url: https://github.com/luckjokerwang/BiliFlow/blob/main/CHANGELOG.md
+    about: 先看这里确认你的问题是否已在新版本修复

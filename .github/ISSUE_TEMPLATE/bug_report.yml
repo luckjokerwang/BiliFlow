@@ -1,0 +1,105 @@
+name: 🐛 Bug 反馈
+description: 遇到问题？按模板填写能帮我们更快定位
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量填写下面字段。你可以删除不适用的项，但**复现步骤**和**环境信息**对定位至关重要。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 发生了什么？期望的行为是什么？
+      placeholder: 例如：按 Alt+S 后 HUD 没有出现，但控制台报错……
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 请给出可以稳定复现的操作顺序
+      placeholder: |
+        1. 打开 B 站视频页 <粘贴视频链接>
+        2. 按 Alt+S
+        3. 观察到 HUD 未出现
+    validations:
+      required: true
+
+  - type: input
+    id: video-url
+    attributes:
+      label: 相关视频链接
+      description: 若是特定视频才复现，请粘贴 B 站链接（可脱敏 BV 号）
+    validations:
+      required: false
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: 浏览器
+      options:
+        - Chrome / Chromium
+        - Microsoft Edge
+        - Firefox / Zen
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: browser-version
+    attributes:
+      label: 浏览器版本
+      placeholder: 例如 Chrome 131.0.6778.86
+    validations:
+      required: true
+
+  - type: input
+    id: extension-version
+    attributes:
+      label: BiliFlow 版本
+      description: 在设置页或弹窗顶部可查看
+      placeholder: 例如 v2.4.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: 使用的大模型服务商
+      options:
+        - DeepSeek
+        - Google Gemini
+        - SiliconFlow
+        - OpenAI
+        - SenseNova
+        - Moonshot AI (Kimi)
+        - 智谱 GLM
+        - Ollama
+        - OpenRouter
+        - 自定义
+        - 未配置 / 不涉及
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台日志（可选）
+      description: F12 打开开发者工具，筛选 `[BiliFlow]` 前缀的日志；**请勿粘贴 API Key**
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已检查并设置页确认 API Key 配置正确（如涉及）
+          required: false
+        - label: 我已确认没有在日志中泄露 API Key 或隐私信息
+          required: true

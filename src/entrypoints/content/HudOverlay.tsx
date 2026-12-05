@@ -20,8 +20,9 @@ import {
   copyTextToClipboard,
 } from '../../utils/exportUtils';
 import { resolveShortcut } from '../../utils/shortcutDefinitions';
-import { ShortcutHelpPanel } from './components/ShortcutHelpPanel';
+import { shouldShowHudCloseHint } from '../../utils/hudCloseHint';
 
+import { ShortcutHelpPanel } from './components/ShortcutHelpPanel';
 import { useSettings } from './hooks/useSettings';
 import { useAutoSummary } from './hooks/useAutoSummary';
 import { useVideoController } from './hooks/useVideoController';
@@ -40,9 +41,10 @@ import { CommunityDigestView } from './components/CommunityDigestView';
 export const HudOverlay: React.FC = () => {
   const { settings, isReady } = useSettings();
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [showCloseHint, setShowCloseHint] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<HudViewMode>('summary');
 
+  const [viewMode, setViewMode] = useState<HudViewMode>('summary');
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [expandedQuoteIds, setExpandedQuoteIds] = useState<Set<string | number>>(new Set());
   const [isShortcutHelpOpen, setIsShortcutHelpOpen] = useState<boolean>(false);
@@ -56,7 +58,9 @@ export const HudOverlay: React.FC = () => {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const openedByUserRef = useRef<boolean>(false);
-  // Scroll tracking refs
+  const closeHintShownRef = useRef<boolean>(false);
+  const closeHintTimerRef = useRef<number | null>(null);
+  const wasOpenRef = useRef<boolean>(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -71,12 +75,39 @@ export const HudOverlay: React.FC = () => {
     openedByUserRef.current = true;
     window.dispatchEvent(new CustomEvent('biliflow:ensure-mount'));
     setIsOpen(true);
-    setIsShortcutHelpOpen(false);
+    wasOpenRef.current = true;
+    setShowCloseHint(false);
   }, []);
 
   const closeHud = useCallback(() => {
     setIsOpen(false);
     setIsShortcutHelpOpen(false);
+  }, []);
+
+  // 用户主动收起且未开启常驻心流入口时，首次闪现防迷路提示。
+  // 每个页面挂载会话只显示一次；SPA 切视频导致的重挂载会重置。
+  useEffect(() => {
+    const wasOpen = wasOpenRef.current;
+    wasOpenRef.current = isOpen;
+    if (
+      shouldShowHudCloseHint({
+        wasOpen,
+        isOpen,
+        showClosedHudLauncher: settings.showClosedHudLauncher ?? false,
+        alreadyShown: closeHintShownRef.current,
+      })
+    ) {
+      closeHintShownRef.current = true;
+      setShowCloseHint(true);
+      clearTimeout(closeHintTimerRef.current ?? undefined);
+      closeHintTimerRef.current = window.setTimeout(() => setShowCloseHint(false), 2800);
+    }
+  }, [isOpen, settings.showClosedHudLauncher]);
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(closeHintTimerRef.current ?? undefined);
+    };
   }, []);
 
   const toggleHudAsUser = useCallback(() => {
@@ -493,6 +524,48 @@ export const HudOverlay: React.FC = () => {
     <div className="fixed inset-0 pointer-events-none z-[2147483647] font-sans antialiased select-none">
       {/* Toast Feedback */}
       <HUDToast message={toastMsg} showToasts={settings.showToasts} />
+      {/* 首次收起防迷路提示：独立于全局 Toast，不遮挡观影。 */}
+      {showCloseHint && !isOpen && !settings.showClosedHudLauncher && (
+        <div
+          data-testid="hud-close-hint"
+          role="status"
+          className={`fixed top-[68px] right-6 max-w-[330px] flex items-center gap-2 px-3 py-2 rounded-xl border shadow-lg backdrop-blur-xl pointer-events-auto animate-fade-in ${
+            isDark
+              ? 'bg-[#0f172a]/92 border-slate-700/80 text-slate-100'
+              : 'bg-white/95 border-slate-200 text-slate-800'
+          }`}
+        >
+          <span className="text-base">⚡</span>
+          <span className="text-[11px] leading-snug flex-1">
+            已收起 BiliFlow · 按 {resolveShortcut('toggle', settings)} 随时唤回（可在设置开启常驻按钮）
+          </span>
+          <button
+            type="button"
+            data-testid="hud-close-hint-settings"
+            onClick={() => {
+              setShowCloseHint(false);
+              handleOpenOptions();
+            }}
+            className={`text-[10px] font-semibold whitespace-nowrap rounded-md px-1.5 py-0.5 cursor-pointer ${
+              isDark ? 'text-sky-400 hover:bg-slate-800' : 'text-sky-600 hover:bg-sky-50'
+            }`}
+            title="前往设置开启常驻心流按钮"
+          >
+            去设置
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowCloseHint(false)}
+            className={`text-[11px] leading-none rounded p-0.5 cursor-pointer ${
+              isDark ? 'text-slate-500 hover:text-slate-200' : 'text-slate-400 hover:text-slate-700'
+            }`}
+            aria-label="关闭提示"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
 
       {/* Floating HUD Card Container */}
       {isOpen && (

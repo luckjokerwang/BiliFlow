@@ -14,6 +14,158 @@ import { VIDEO_CATEGORY_ROOTS } from '../../../constants/videoCategories';
 import { ToggleSwitch } from '../../../components/common/ToggleSwitch';
 import { SliderInput } from '../../../components/common/SliderInput';
 
+/** 明确告诉用户设置何时生效，避免“改了没反应”的错觉。 */
+export type FlagTiming = 'live' | 'nextVideo';
+
+export const EFFECT_TIMING_HINT: Record<FlagTiming, string> = {
+  live: '（已实时同步到打开的 B 站视频页）',
+  nextVideo: '（将在下次打开视频时生效）',
+};
+
+export function describeFlagChange(action: string, timing: FlagTiming): string {
+  return `${action}${EFFECT_TIMING_HINT[timing]}`;
+}
+
+/** 纯组件预览：进度条打点与并排 AI 卡片随开关实时显隐。 */
+export const TimelinePreview: React.FC<{
+  isDark: boolean;
+  showMarkers: boolean;
+  showHoverCard: boolean;
+}> = ({ isDark, showMarkers, showHoverCard }) => (
+  <div
+    data-testid="timeline-preview"
+    className={`rounded-xl border p-3 space-y-2 transition-colors ${
+      isDark ? 'border-slate-700/70 bg-[#0b1224]' : 'border-slate-200 bg-slate-50'
+    }`}
+  >
+    <div className="flex items-center justify-between gap-2">
+      <span className={`text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+        实时效果预览 · 播放器进度条
+      </span>
+      <div className="flex items-center gap-2 text-[10px]">
+        <span className={showMarkers ? 'text-sky-400' : isDark ? 'text-slate-600' : 'text-slate-400'}>
+          进度条打点 {showMarkers ? '开' : '关'}
+        </span>
+        <span className={showHoverCard ? 'text-sky-400' : isDark ? 'text-slate-600' : 'text-slate-400'}>
+          并排 AI 卡片 {showHoverCard ? '开' : '关'}
+        </span>
+      </div>
+    </div>
+
+    <div className="flex items-stretch gap-2">
+      <div
+        className={`relative flex-1 h-20 rounded-lg overflow-hidden border ${
+          isDark ? 'border-slate-700 bg-slate-900' : 'border-slate-200 bg-white'
+        }`}
+      >
+        <div
+          className={`absolute inset-0 bg-gradient-to-br ${
+            isDark ? 'from-slate-800 via-slate-900 to-sky-950/40' : 'from-slate-100 via-white to-sky-50'
+          }`}
+        />
+        <div
+          className={`absolute inset-x-3 bottom-3 h-1.5 rounded-full ${
+            isDark ? 'bg-slate-700' : 'bg-slate-200'
+          }`}
+        >
+          <div
+            className={`absolute inset-y-0 left-0 w-[38%] rounded-full ${
+              isDark ? 'bg-sky-400' : 'bg-sky-500'
+            }`}
+          />
+          {[18, 46, 72].map((left) => (
+            <span
+              key={left}
+              className={`absolute top-1/2 -translate-y-1/2 w-1.5 h-3.5 rounded-full bg-sky-300 shadow-[0_0_8px_rgba(56,189,248,0.9)] transition-all duration-300 ${
+                showMarkers ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+              }`}
+              style={{ left: `${left}%` }}
+            />
+          ))}
+        </div>
+        <span
+          className={`absolute left-3 top-3 text-[10px] font-mono px-1.5 py-0.5 rounded ${
+            isDark ? 'bg-black/40 text-slate-400' : 'bg-white/70 text-slate-500'
+          }`}
+        >
+          08:24 / 22:10
+        </span>
+      </div>
+
+      <div
+        role="status"
+        aria-label="并排 AI 要点卡片"
+        className={`w-[126px] rounded-lg border p-2 transition-all duration-300 overflow-hidden ${
+          showHoverCard ? 'opacity-100 scale-100' : 'opacity-0 scale-95 w-0 p-0 border-0'
+        } ${
+          isDark
+            ? 'bg-slate-900 border-slate-700 text-slate-100'
+            : 'bg-white border-slate-200 text-slate-800'
+        }`}
+      >
+        <div className="text-[10px] font-semibold text-sky-400">✦ AI 要点</div>
+        <p className="text-[10px] leading-snug mt-1 line-clamp-3">
+          02:36 关键转折：作者提出三个判断依据
+        </p>
+      </div>
+    </div>
+  </div>
+);
+
+/** 纯组件预览：默认 HUD 面板与收起态心流入口随开关实时显隐。 */
+export const HudShapePreview: React.FC<{
+  isDark: boolean;
+  defaultHudOpen: boolean;
+  showClosedLauncher: boolean;
+}> = ({ isDark, defaultHudOpen, showClosedLauncher }) => (
+  <div
+    data-testid="hud-preview"
+    className={`relative rounded-xl border p-3 h-[150px] overflow-hidden transition-colors ${
+      isDark ? 'border-slate-700/70 bg-[#0b1224]' : 'border-slate-200 bg-slate-50'
+    }`}
+  >
+    <span className={`text-[10px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+      实时效果预览 · 打开视频时的 HUD 形态
+    </span>
+    <div className="mt-2 flex justify-end gap-2 h-[104px]">
+      <div
+        role="status"
+        aria-label="默认展开的 HUD 面板"
+        className={`w-[154px] rounded-lg border p-2 transition-all duration-300 ${
+          defaultHudOpen ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-6'
+        } ${
+          isDark
+            ? 'bg-slate-900 border-slate-700 text-slate-100'
+            : 'bg-white border-slate-200 text-slate-800'
+        }`}
+      >
+        <div className="flex items-center gap-1 text-[10px] font-semibold">
+          <span className="w-3 h-3 rounded bg-sky-500 text-white text-center leading-3">⚡</span>
+          BiliFlow HUD
+        </div>
+        <div className={`mt-2 h-1.5 w-4/5 rounded ${isDark ? 'bg-sky-500/60' : 'bg-sky-400'}`} />
+        <div className={`mt-1 h-1.5 w-3/5 rounded ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
+        <div className={`mt-3 h-1.5 w-full rounded ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
+      </div>
+      <div
+        role="status"
+        aria-label="收起态心流快捷按钮"
+        className={`self-start inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold transition-all duration-300 ${
+          showClosedLauncher
+            ? 'opacity-100 translate-x-0'
+            : 'opacity-0 translate-x-4 pointer-events-none'
+        } ${
+          isDark
+            ? 'bg-slate-900 border-slate-700 text-slate-100'
+            : 'bg-white border-slate-200 text-slate-800'
+        }`}
+      >
+        ⚡ 心流
+      </div>
+    </div>
+  </div>
+);
+
 export interface FeatureFlagsTabProps {
   isDark: boolean;
   settings: UserSettings;
@@ -44,7 +196,7 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
     const label = CATEGORY_MODES.find((item) => item.value === mode)?.label ?? mode;
     onSaveSettings(
       { ...settings, autoSummaryCategoryMode: mode },
-      `自动总结规则已设为「${label}」`
+      describeFlagChange(`自动总结规则已设为「${label}」`, 'live')
     );
   };
 
@@ -58,12 +210,15 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
     }
     onSaveSettings(
       { ...settings, autoSummarizeCategories: Array.from(next) },
-      `已${next.has(key) ? '加入' : '移出'}「${label}」分区`
+      describeFlagChange(`已${next.has(key) ? '加入' : '移出'}「${label}」分区`, 'live')
     );
   };
 
   const clearCategories = () => {
-    onSaveSettings({ ...settings, autoSummarizeCategories: [] }, '已清空分区选择');
+    onSaveSettings(
+      { ...settings, autoSummarizeCategories: [] },
+      describeFlagChange('已清空分区选择', 'live')
+    );
   };
 
   const categoryHint =
@@ -103,10 +258,11 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
             description="进入视频页后自动拉取字幕并生成结构化亮点。关闭后转为纯手动触发模式。"
             badge={settings.autoSummarize ? '自动提炼' : '手动按需'}
             checked={settings.autoSummarize}
+            isDark={isDark}
             onChange={(val) =>
               onSaveSettings(
                 { ...settings, autoSummarize: val },
-                `已${val ? '开启' : '关闭'}自动提炼总结`
+                describeFlagChange(`已${val ? '开启' : '关闭'}自动提炼总结`, 'nextVideo')
               )
             }
             icon={<Zap className="w-4 h-4" />}
@@ -123,7 +279,7 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
             onChange={(val) =>
               onSaveSettings(
                 { ...settings, minDurationForAutoSec: val },
-                `最小触发时长已设为 ${val} 秒`
+                describeFlagChange(`最小触发时长已设为 ${val} 秒`, 'nextVideo')
               )
             }
             icon={<Clock className="w-4 h-4" />}
@@ -282,10 +438,11 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
             label="进度条高能亮点打点"
             description="在 B 站播放器进度条正中平齐嵌入经典亮蓝微条，直观标注高能时间戳。"
             checked={settings.showTimelineMarkers}
+            isDark={isDark}
             onChange={(val) =>
               onSaveSettings(
                 { ...settings, showTimelineMarkers: val },
-                `已${val ? '开启' : '关闭'}进度条高能打点`
+                describeFlagChange(`已${val ? '开启' : '关闭'}进度条高能打点`, 'live')
               )
             }
             icon={<Activity className="w-4 h-4" />}
@@ -295,16 +452,22 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
             label="鼠标划过展示并排 AI 卡片"
             description="鼠标在进度条滑动时，与 B 站原生画面缩略图并排展示 Slate-900 风格 AI 要点卡片。"
             checked={settings.showHoverCard}
+            isDark={isDark}
             onChange={(val) =>
               onSaveSettings(
                 { ...settings, showHoverCard: val },
-                `已${val ? '开启' : '关闭'}悬浮要点卡片`
+                describeFlagChange(`已${val ? '开启' : '关闭'}悬浮要点卡片`, 'live')
               )
             }
             icon={<Eye className="w-4 h-4" />}
           />
         </div>
       </div>
+        <TimelinePreview
+          isDark={isDark}
+          showMarkers={settings.showTimelineMarkers}
+          showHoverCard={settings.showHoverCard}
+        />
 
       {/* Section 3: Interaction & Hotkeys */}
       <div
@@ -331,10 +494,11 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
             label="键盘数字键 1~9 秒切对应亮点"
             description="在观看视频时按下数字按键 1~9，即可瞬间定位跳转到对应亮点（打字时自动忽略）。"
             checked={settings.enableNumberKeySeek}
+            isDark={isDark}
             onChange={(val) =>
               onSaveSettings(
                 { ...settings, enableNumberKeySeek: val },
-                `已${val ? '开启' : '关闭'}数字键快速跳转`
+                describeFlagChange(`已${val ? '开启' : '关闭'}数字键快速跳转`, 'live')
               )
             }
             icon={<Keyboard className="w-4 h-4" />}
@@ -344,10 +508,11 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
             label="全屏时自动挂载侧边栏 HUD"
             description="在普通全屏或网页全屏切换时，自动维护 HUD 宿主层级，保证浮层始终可用。"
             checked={settings.autoFullscreenHud}
+            isDark={isDark}
             onChange={(val) =>
               onSaveSettings(
                 { ...settings, autoFullscreenHud: val },
-                `已${val ? '开启' : '关闭'}全屏自动挂载`
+                describeFlagChange(`已${val ? '开启' : '关闭'}全屏自动挂载`, 'live')
               )
             }
             icon={<ShieldCheck className="w-4 h-4" />}
@@ -358,10 +523,11 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
             label="HUD 收起后显示“心流”快捷按钮"
             description="默认关闭；开启后即使收起 HUD，也会在播放器右上角保留一个可点击的重新打开入口。"
             checked={settings.showClosedHudLauncher ?? false}
+            isDark={isDark}
             onChange={(val) =>
               onSaveSettings(
                 { ...settings, showClosedHudLauncher: val },
-                `已${val ? '开启' : '关闭'}收起态快捷按钮`
+                describeFlagChange(`已${val ? '开启' : '关闭'}收起态快捷按钮`, 'live')
               )
             }
             icon={<Eye className="w-4 h-4" />}
@@ -396,10 +562,11 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
             label="操作与跳转 Toast 轻提示"
             description="执行快捷键跳转或刷新时，在页面顶部弹出轻量级成功反馈气泡。"
             checked={settings.showToasts}
+            isDark={isDark}
             onChange={(val) =>
               onSaveSettings(
                 { ...settings, showToasts: val },
-                `已${val ? '开启' : '关闭'}操作 Toast 提示`
+                describeFlagChange(`已${val ? '开启' : '关闭'}操作 Toast 提示`, 'live')
               )
             }
             icon={<CheckCircle2 className="w-4 h-4" />}
@@ -409,16 +576,22 @@ export const FeatureFlagsTab: React.FC<FeatureFlagsTabProps> = ({
             label="打开视频页默认展开 HUD"
             description="打开 B 站视频时，侧边栏 HUD 默认处于展开状态；关闭后默认隐藏，按快捷键展开。"
             checked={settings.defaultHudOpen}
+            isDark={isDark}
             onChange={(val) =>
               onSaveSettings(
                 { ...settings, defaultHudOpen: val },
-                `已${val ? '开启' : '关闭'}进入视频默认展开`
+                describeFlagChange(`已${val ? '开启' : '关闭'}进入视频默认展开`, 'nextVideo')
               )
             }
             icon={<SlidersHorizontal className="w-4 h-4" />}
           />
         </div>
       </div>
+        <HudShapePreview
+          isDark={isDark}
+          defaultHudOpen={settings.defaultHudOpen}
+          showClosedLauncher={settings.showClosedHudLauncher ?? false}
+        />
     </div>
   );
 };
