@@ -150,6 +150,17 @@ const targets = [
         `$1${nextVersion}`
       );
     }
+  },
+  {
+    name: 'EDGE_STORE_LISTING.md',
+    file: path.join(ROOT_DIR, 'EDGE_STORE_LISTING.md'),
+    optional: true,
+    transform: (content) => {
+      return content.replace(
+        /(\*\*文档版本\*\*：\s*)v[\d.]+/,
+        `$1v${nextVersion}`
+      );
+    }
   }
 ];
 

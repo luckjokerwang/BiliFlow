@@ -1,5 +1,9 @@
 # ⚡ BiliFlow (极速心流) — Microsoft Edge Add-ons 商店上架资料
 
+**文档版本**：v2.5.0
+
+> 功能描述来源：`STORE_COPY.md`。本文件只保留 Edge 特有字段与后台操作步骤，功能变化请先改 `STORE_COPY.md`，再同步中英详细描述。
+
 本文档提供用于 **Microsoft Edge Add-ons 扩展商店** 的官方中英文双语上架资料、详细描述、搜索关键词及审核合规声明。
 
 ---
@@ -9,69 +13,64 @@
 ### 1. 扩展基本信息
 - **扩展名称 (Extension Name)**：`BiliFlow - 极速心流 B站AI视频总结与键盘导航`
 - **简短描述 (Short Description - 150字符以内)**：
-  无需鼠标、不占屏幕！按 Alt+S 一键呼出半透明 HUD，支持 1~9 数字键秒级跳播、时间轴发光打点与全功能开关矩阵的 B 站 AI 助手。
+  无需鼠标、不占屏幕，快捷键呼出 HUD；要点 / 字幕 / 社区三视图 + 进度条打点，毫秒级直达 B 站视频核心内容。
 - **分类 (Category)**：`生产力 (Productivity)` / `辅助功能 (Accessibility)`
 - **官方网站 (Website URL)**：`https://github.com/luckjokerwang/BiliFlow`
 - **技术支持 URL (Support URL)**：`https://github.com/luckjokerwang/BiliFlow/issues`
-- **隐私政策 URL (Privacy Policy URL)**：`https://github.com/luckjokerwang/BiliFlow#-%E9%9A%90%E7%A7%81%E4%B8%8E%E5%AE%89%E5%85%A8%E6%89%BF%E8%AF%BA-privacy--security`
+- **隐私政策 URL (Privacy Policy URL)**：`https://github.com/luckjokerwang/BiliFlow#-隐私与安全承诺-privacy--security`
 
 ---
 
 ### 2. 详细描述 (Description - 直接复制到 Edge 商店后台)
 
 ```markdown
-⚡ BiliFlow (极速心流) —— 真正为“沉浸观影与高效学习”而生的 B 站 AI 视频总结与极速键盘导航助手！
+⚡ BiliFlow（极速心流）—— 为“沉浸观影与高效学习”而生的 B 站 AI 视频总结与键盘导航助手
 
-厌倦了每次看视频都要鼠标点开笨重侧边栏、等待漫长生成、挤占 40% 屏幕画面的糟糕体验了吗？
-BiliFlow 采用革命性的 HUD (Heads-Up Display) 半透明悬浮设计 与 纯键盘交互流 (Keyboard-First)，让你在看视频时双手无需离开键盘，核心干货毫秒级直达！
+厌倦了笨重侧边栏挤占 40% 屏幕、反复鼠标点击、长篇大论打断观影的体验吗？BiliFlow 采用半透明 HUD（Heads-Up Display）与全键盘交互流，让你双手不离开键盘，核心干货一触即达。
 
----
+✨ 核心功能
 
-✨ 核心功能与亮点 (v2.0 全新升级)：
+⌨️ 全键盘极速流
+• Alt + S 一键呼出 / 收起 HUD（快捷键可自定义），Esc 瞬间退场；
+• 数字键 1~9 毫秒级直达对应亮点时间戳，J / K 在节点间巡航；
+• [ / ] 切换视图，↑ / ↓ 平滑滚动，/ 搜索字幕，O 展开字幕依据；
+• HUD 关闭时，J/K/O 与数字键完全让渡给 B 站原生播放器；评论区或弹幕打字时自动屏蔽快捷键。
 
-⌨️ 1. 全键盘极速流 (Keyboard-First Navigation)
-• 按 Alt + S：一键瞬时呼出 / 收起半透明 HUD 浮层（可在设置中自由录制专属快捷键）；
-• 按 1 ~ 9：毫秒级秒切对应亮点时间戳，视频流畅跳播不中断；
-• 按 J / K 或 ↑ / ↓：在各个提炼出的核心观点之间快速轮转；
-• 按 Esc：闪电退场，无缝回归沉浸观影状态。
+📖 HUD 三视图
+• AI 精读要点：结构化提炼核心观点、术语表与可执行收获，可展开查看原文字幕依据；
+• 全文字幕心流：逐句浏览完整转写，播放跟随、点击跳转与搜索一应俱全；
+• 社区精选：本地规则聚合高赞评论与高能弹幕，时间戳可点击直达，全程不调用 LLM、不消耗 Token。
 
-⏱️ 2. B 站播放器原生时间轴发光打点 (Timeline Markers)
-• 智能锚点投影：AI 提炼的亮点同步映射到 B 站原生进度条上，发光高亮显示；
-• 伴随悬浮卡片：鼠标悬停在打点上即可预览亮点标题与起播时间；
-• 点击精准跳播：点击发光锚点直接调用播放器 Seek，无需打开完整面板。
+⏱️ 原生进度条发光打点
+• 亮点时间戳映射为 B 站原生进度条锚点，悬停预览、点击精准 Seek，无需打开面板。
 
-🎛️ 3. 统一功能开关矩阵与自动化控制 (Feature Flags Matrix)
-• 按需自动化掌控：自由切换“自动分析”或“手动触发”，独创【最小视频时长阈值过滤】（默认过滤 < 60s 短视频），告别短视频 Token 滥耗；
-• 播放器模块解耦：进度条打点与伴随悬浮 AI 卡片支持分别独立开关，清爽还给原生播放器；
-• 毫秒级热更新广播：在设置页或弹窗调整任何开关，所有已打开的 B 站播放页无刷新秒级热响应！
+📝 原生笔记闭环
+• 要点先进入本地队列，笔记抽屉未打开也不丢失，抽屉出现后自动回放注入；
+• Alt + N 一键截图并插入原生时间戳，Alt + C 复制 Markdown 总结。
 
-🖥️ 4. 全屏模式深度集成 (Native Fullscreen)
-• 基于 Shadow DOM 隔离技术，无论是普通窗口、网页全屏还是原生全屏模式，快捷键均可直接唤起 HUD 并无缝跳播。
+🎬 全场景覆盖
+• 普通视频、多 P 合集、番剧 / 国创 / 纪录片 / 电视剧、媒体列表全支持；
+• 主世界桥接技术实现 SPA 切集无感响应；按章节续播，记住每个亮点的播放位置。
 
-🤖 5. 聚合 9 大主流模型与纯本地安全 (BYOK)
-• 官方原生集成：DeepSeek、Google Gemini、SiliconFlow (硅基流动)、OpenAI、SenseNova (商汤)、Moonshot AI (Kimi)、智谱 GLM、本地私有 Ollama 与 OpenRouter；
-• 支持智能容灾故障转移：主用模型遭遇限流或超时时，自动无感切换至备用模型；
-• 100% 隐私安全承诺：所有 API Key 与个人配置均仅存储在浏览器的本地沙盒中，零第三方中间服务端中转！
+🤖 多模型与智能容灾
+• 内置 DeepSeek、Google Gemini、SiliconFlow、OpenAI、SenseNova（商汤）、Moonshot AI（Kimi）、智谱 GLM、本地 Ollama、OpenRouter；
+• 主用模型限流 / 余额不足 / 超时时自动遍历其他已配置厂商重试；
+• 长视频均匀下采样 + 并发 Map 阶段，1~3 小时视频也能严格控制 Token 预算。
 
-🎬 6. 全场景适配与 0ms 实时响应
-• 全站覆盖：除普通视频外，深度支持番剧/纪录片/国创/电视剧（bangumi/play）与媒体列表（medialist/play）；
-• 0ms SPA 路由桥接：底层主世界桥接技术，切集换片毫秒级响应；
-• 极致非侵入：HUD 关闭状态下，J/K/O 及数字键完全让渡给 B 站原生播放器（如 K 键暂停），绝不抢占原生按键。
+🔒 隐私优先（BYOK）
+• 支持任意自定义 OpenAI 兼容服务商；所有 API Key、配置与总结缓存只保存在浏览器本地；
+• 没有任何开发者服务器，字幕与总结文本只发往你主动配置的大模型端点。
 
-⚡ 7. 超长视频智能下采样
-• 针对 1~3 小时超长视频，重写字幕时间轴聚类算法，严格控制 Prompt 在设定 Token 预算内，全片脉络不丢失。
----
-
-💡 快速上手指南：
-1. 安装 BiliFlow 扩展；
-2. 打开扩展设置页，填入您的大模型 API Key（支持 DeepSeek、Gemini 等任意主流服务商）；
-3. 打开任意 B 站视频页，按下 Alt + S 开启极速心流体验！
+🚀 快速上手
+1. 安装 BiliFlow；
+2. 打开设置页，填入你自己的大模型 API Key（支持 DeepSeek、Gemini 等主流服务商；无 Key 也可体验社区精选）；
+3. 打开任意 B 站视频页，按 Alt + S 开启极速心流体验。
 ```
 
 ---
 
 ### 3. 搜索关键词 (Search Terms / Keywords)
-`Bilibili, B站, AI视频总结, 快捷键, 键盘流, 进度条打点, DeepSeek, Gemini, 固态硬盘, 视频笔记, 效率工具`
+`Bilibili, B站, AI视频总结, 键盘流, 快捷键, HUD, 进度条打点, 全文字幕, 社区精选, B站笔记, DeepSeek, Gemini, 效率工具, 学习工具, 视频笔记`
 
 ---
 
@@ -80,7 +79,7 @@ BiliFlow 采用革命性的 HUD (Heads-Up Display) 半透明悬浮设计 与 纯
 ### 1. Extension Basic Info
 - **Extension Name**: `BiliFlow - Keyboard-First AI Video Summary & Navigation for Bilibili`
 - **Short Description (under 150 chars)**:
-  No mouse needed, zero screen clutter! Press Alt+S for instant HUD, 1-9 number key jumping, timeline highlight markers, and modular feature controls.
+  No mouse, no clutter. Keyboard-first HUD with summary, transcript and community views, timeline markers, and instant jumping on Bilibili.
 - **Category**: `Productivity` / `Accessibility`
 
 ---
@@ -88,63 +87,60 @@ BiliFlow 采用革命性的 HUD (Heads-Up Display) 半透明悬浮设计 与 纯
 ### 2. Detailed Description (Description for English listing)
 
 ```markdown
-⚡ BiliFlow — The ultimate keyboard-first AI video summary and navigation companion for Bilibili.
+⚡ BiliFlow — the keyboard-first AI video summary and navigation companion for Bilibili.
 
-Tired of clunky sidebars cluttering your screen, forcing repetitive mouse clicks, and taking up 40% of your viewing area?
-BiliFlow features a sleek HUD (Heads-Up Display) and a pure keyboard workflow (Keyboard-First), designed to keep you in flow state while extracting video core insights at millisecond speed!
+Tired of clunky sidebars taking up 40% of your screen, repetitive mouse clicks, and long walls of text that break your viewing flow? BiliFlow uses a translucent HUD and a pure keyboard workflow so your hands never leave the keyboard.
 
----
+✨ Key Features
 
-✨ Key Features & Highlights (v2.0 Milestone):
+⌨️ Keyboard-First Flow
+• Alt + S toggles the HUD (customizable), Esc dismisses it instantly;
+• Number keys 1~9 jump to highlights, J / K cruise between nodes;
+• [ / ] switch views, ↑ / ↓ scroll smoothly, / searches the transcript, O expands subtitle evidence;
+• With the HUD closed, native Bilibili shortcuts stay untouched; typing in comments or danmaku never triggers hotkeys.
 
-⌨️ 1. Keyboard-First Fast Flow
-• Alt + S: Instant toggle for the translucent HUD overlay (fully customizable hotkey);
-• 1 ~ 9: Millisecond-level jumping to key insight timestamps without interrupting playback;
-• J / K or ↑ / ↓: Quick cruising across highlight points;
-• Esc: Dismiss HUD instantly and return to full immersion.
+📖 Three HUD Views
+• AI Highlights: structured insights, glossary, and actionable takeaways with expandable subtitle evidence;
+• Full Transcript: browse the complete transcript with playback following, click-to-seek and search;
+• Community Picks: local aggregation of top comments and high-energy danmaku with clickable timestamps — no LLM calls, no token cost.
 
-⏱️ 2. Native Timeline Glowing Markers
-• Smart Anchor Projection: AI-extracted highlights are mapped directly onto the native Bilibili progress bar with glowing dots;
-• Hover Preview Cards: Hover over markers to see time codes and concise bullet summaries;
-• One-Click Seek: Click any marker to jump directly, no need to open the full HUD.
+⏱️ Native Timeline Markers
+• Highlights are projected onto Bilibili's native progress bar as glowing anchors; hover to preview, click to seek.
 
-🎛️ 3. Feature Flags Matrix & Automation Center
-• On-Demand Automation: Switch between Auto-Summarize and Manual Trigger anytime. Features a custom minimum duration filter (default: ignore videos < 60s) to prevent wasting AI tokens on short clips;
-• Modular Player Controls: Independent toggles for timeline markers and hover preview cards;
-• Reactive Live Broadcast: Changes made in Settings or Popup take effect across all open tabs in real-time without refreshing.
+📝 Native Note Workflow
+• A local-first queue keeps your notes even before the note drawer opens, then replays them automatically;
+• Alt + N captures a screenshot with a native timestamp; Alt + C copies the summary as Markdown.
 
-🖥️ 4. Native Fullscreen Integration
-• Engineered with Web Components Shadow DOM, the HUD seamlessly mounts into windowed, web-fullscreen, and native fullscreen views with flawless hotkey response.
+🎬 Full Scene Coverage
+• Regular videos, multi-part series, Bangumi, anime, documentaries, TV shows, and media lists;
+• Main-world bridge for instant SPA route switching; per-chapter playback position memory.
 
-🤖 5. Multi-Provider BYOK & Zero Tracking
-• Built-in official support for DeepSeek, Google Gemini, SiliconFlow, OpenAI, SenseNova, Moonshot AI, Zhipu GLM, local Ollama, and OpenRouter;
-• Intelligent Failover: Automatically falls back to your secondary backup model if your primary provider encounters rate limits;
-• 100% Privacy First: Your API keys and configurations remain strictly inside your browser's local sandbox with zero third-party proxy tracking.
-🎬 6. Full Scene Coverage & 0ms Responsive Routing
-• Seamless support for regular videos, collections, multi-part series, Bangumi/Anime (bangumi/play), and media lists;
-• Main World Bridge enables true 0ms SPA route interception when switching episodes;
-• Non-intrusive shortcut isolation: When HUD is closed, J/K/O hotkeys are fully ceded to native Bilibili player controls.
+🤖 Multi-Provider & Failover
+• Built-in support for DeepSeek, Gemini, SiliconFlow, OpenAI, SenseNova, Kimi, Zhipu GLM, local Ollama, and OpenRouter;
+• Automatic failover across all configured providers on rate limits, insufficient balance, or timeouts;
+• Uniform downsampling and concurrent map stage keep prompts within budget even for 1–3 hour videos.
 
-⚡ 7. Long Video Intelligent Downsampling
-• For 1-3 hour long videos, uniform downsampling algorithms enforce strict prompt token budgets without losing timeline integrity.
+🔒 Privacy First (BYOK)
+• Any custom OpenAI-compatible endpoint is supported; API keys, settings, and summary caches stay strictly local;
+• No developer server. Transcript and summary text are sent only to the provider you configure.
+
+🚀 Getting Started
+1. Install BiliFlow;
+2. Open settings and enter your own LLM API key (DeepSeek, Gemini, etc. — community picks work without a key);
+3. Open any Bilibili video and press Alt + S.
 ```
 
 ---
 
-## 📋 微软 Edge 开发者中心 (Partner Center) 添加中文与更新步骤指引
+## 📋 微软 Edge 开发者中心 (Partner Center) 更新步骤指引
 
-1. **登录控制台**：
-   访问 [Microsoft Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/) 并登录您的开发者账号；
-2. **进入扩展项目**：
-   点击进入 **BiliFlow** 扩展管理页面；
-3. **查看当前审核状态 (Check Submission Status)**：
-   - 检查是否有处于 `In review` (审核中)、`Action required` (需要处理) 或 `Failed` (未通过) 的版本；
-   - 若状态为 `Action required` 或收到邮件，点击查看具体原因（通常涉及权限声明或测试提示）；
-4. **添加中文语言 (Add Language: Chinese Simplified)**：
-   - 在左侧导航栏点击 **“Store listings” (商店资料)**；
-   - 点击右上角的 **“Add a language” (添加语言)** 按钮；
-   - 在下拉菜单中选择 **“Chinese (Simplified) / 中文 (简体)”** 并确认；
-   - 分别将上方准备好的 **扩展名称**、**简短描述**、**详细描述** 粘贴进去；
-   - 保存并提交更新审核；
-5. **更新英文资料 (Update English Listing)**：
-   - 点击现有的 **English (United States)** 资料，将上方更新后的 v2.0 英文详细描述与简短描述替换进去，完成双语同步！
+1. **登录控制台**：访问 [Microsoft Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/) 并登录开发者账号；
+2. **进入扩展项目**：点击 BiliFlow 扩展管理页面；
+3. **查看审核状态**：检查是否有 `In review` / `Action required` / `Failed` 的待处理版本，如有 `Action required` 先按邮件说明处理；
+4. **上传新包**：Edge 的 `publish-edge.mjs` 会在 tag 推送后自动上传 zip 并提交审核；如脚本失败，手动在 `Packages` 页上传 `.output/biliflow-<版本>-chrome.zip`；
+5. **同步中文资料**：在左侧 `Store listings` → `Add a language` 选择 `Chinese (Simplified)`，粘贴上方中文名称、短描述与详细描述；
+6. **同步英文资料**：点击 `English (United States)`，粘贴上方英文短描述与详细描述；
+7. **更新关键词**：把上方「搜索关键词」填入 `Search terms` 字段；
+8. **提交审核**：保存所有语言资料后提交。
+
+> **注意**：`publish-edge.mjs` 只上传安装包，**不会自动更新商店文案**。每次发版后必须按第 5~7 步手动粘贴一次 `STORE_COPY.md` 的最新内容。

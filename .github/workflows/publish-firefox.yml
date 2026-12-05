@@ -45,6 +45,26 @@ jobs:
           echo "Found Firefox zip: $FIREFOX_ZIP"
           echo "Found Sources zip: $SOURCES_ZIP"
 
+      - name: Extract release notes from CHANGELOG
+        id: release_notes
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          NOTES=$(awk -v ver="v$VERSION" '
+            $0 == "## " ver { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md | sed '/^[[:space:]]*$/d')
+          if [ -z "$NOTES" ]; then
+            NOTES="${{ github.event.head_commit.message || github.ref_name }}"
+          fi
+          {
+            echo 'notes<<EOF'
+            echo "$NOTES"
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+          echo "Release notes for v$VERSION:"
+          echo "$NOTES"
+
       - name: Create GitHub Release & Upload Assets
         uses: softprops/action-gh-release@v2
         with:
@@ -64,6 +84,6 @@ jobs:
           source-path: ${{ steps.locate_packages.outputs.sources_zip }}
           channel: 'listed'
           license: 'MIT'
-          release-note: ${{ github.event.head_commit.message || github.ref_name }}
+          release-note: ${{ steps.release_notes.outputs.notes }}
           auth-api-issuer: ${{ secrets.AMO_JWT_ISSUER }}
           auth-api-secret: ${{ secrets.AMO_JWT_SECRET }}
