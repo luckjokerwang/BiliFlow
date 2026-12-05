@@ -183,6 +183,7 @@ const CSS = `
   .popup-context { font-size: 10px; font-weight: 700; color: #6ee7b7; }
   .stage.light .popup-context { color: #059669; }
   .footer-note { position: absolute; left: 40px; bottom: 24px; font-size: 12px; opacity: 0.6; }
+  .footer-note.safe { bottom: 20px; right: 40px; text-align: right; }
 `;
 
 function layout(title, theme, body) {
@@ -331,13 +332,15 @@ const TARGETS = [
         )
         .join('');
       const body = `
-        <div style="padding:40px 40px 26px;">
-          <div style="font-size:34px;font-weight:800;color:#0f172a;">HUD 三视图 · 同一视频，三种读法</div>
-          <div style="font-size:13px;color:#475569;margin-top:6px;">要点 / 字幕 / 社区，按键即时切换，不打断观影</div>
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; padding:40px 40px 26px; gap:24px;">
+          <div>
+            <div style="font-size:34px;font-weight:800;color:#0f172a;">HUD 三视图 · 同一视频，三种读法</div>
+            <div style="font-size:13px;color:#475569;margin-top:6px;">要点 / 字幕 / 社区，按键即时切换，不打断观影</div>
+          </div>
+          <div style="width:372px; transform:scale(0.62); transform-origin:top right; flex-shrink:0;">${header}</div>
         </div>
         <div style="display:flex; gap:16px; padding:0 40px;">${columns}</div>
-        <div style="position:absolute; left:40px; right:40px; bottom:26px; width:372px; transform:scale(0.8); transform-origin:bottom left;">${header}</div>
-        <div class="footer-note" style="color:#475569;">不填 API Key 也能先用「全文字幕」与「社区精选」</div>`;
+        <div class="footer-note safe" style="color:#475569;">不填 API Key 也能先用「全文字幕」与「社区精选」</div>`;
       return layout('三视图对比', 'light', body);
     },
   },
@@ -359,24 +362,40 @@ const TARGETS = [
           showClosedLauncher: true,
         })
       );
-      const toggle = (label, checked) => `
-        <div class="popup-row ${checked ? 'on' : ''}">
-          <span>${label}</span>
-          <span class="popup-pill ${checked ? '' : 'off'}">${checked ? '已开启' : '已关闭'}</span>
-          <span class="switch ${checked ? '' : 'off'}"></span>
-        </div>`;
+      const realToggles = [
+        React.createElement(ctx.ToggleSwitch, {
+          key: 'markers',
+          label: '进度条高能亮点打点',
+          description: '亮蓝微条标注高能时间戳',
+          checked: true,
+          isDark: false,
+          onChange: () => {},
+        }),
+        React.createElement(ctx.ToggleSwitch, {
+          key: 'hover',
+          label: '鼠标划过展示并排 AI 卡片',
+          description: '与原生缩略图并排展示要点',
+          checked: true,
+          isDark: false,
+          onChange: () => {},
+        }),
+      ].map((el) => renderToString(el)).join('');
       const body = `
         <div class="popup light" style="left:48px; top:90px; width:420px;">
           <div class="popup-header"><div class="popup-title">⚡ BiliFlow <span class="popup-version">v2.5.0</span></div><span class="popup-context">当前视频页实时热更新</span></div>
           <div style="margin-top:14px;font-size:12px;opacity:0.7;">快捷开关</div>
-          ${toggle('自动提炼', true)}${toggle('进度打点', true)}${toggle('悬浮卡片', false)}
-          <div class="popup-status">✓ 已切换为手动触发（下次打开视频生效）</div>
+          <div class="popup-row on"><span>自动提炼</span><span class="popup-pill">已开启</span><span class="switch"></span></div>
+          <div class="popup-row on"><span>进度打点</span><span class="popup-pill">已开启</span><span class="switch"></span></div>
+          <div class="popup-row"><span>悬浮卡片</span><span class="popup-pill off">已关闭</span><span class="switch off"></span></div>
+          <div class="popup-status">✓ 已关闭悬浮卡片（当前视频页已同步）</div>
         </div>
         <div style="position:absolute; right:48px; top:90px; width:820px; bottom:90px;">
           <div class="section" style="background:#fff;border-color:#dbe3ee; height:100%; display:flex; flex-direction:column; justify-content:center;">
             <div class="section-head"><span class="section-icon">◎</span><div><div class="section-title" style="color:#0f172a;">设置中心 · 实时效果预览</div><div class="section-sub">每个开关都有状态胶囊与生效时机提示</div></div></div>
+            ${realToggles}
+            <div style="height:20px"></div>
             ${timeline}
-            <div style="height:48px"></div>
+            <div style="height:24px"></div>
             ${hudPreview}
           </div>
         </div>
