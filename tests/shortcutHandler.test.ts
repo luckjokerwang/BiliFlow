@@ -208,20 +208,18 @@ describe('handleFullscreenKeyDown - unified arrow scrolling and highlight jumps'
     expect(downEvent.stopImmediatePropagation).toHaveBeenCalled();
   });
 
-  it('scrolls current view on ArrowUp and ArrowDown in transcript and community views', () => {
-    for (const viewMode of ['transcript', 'community'] as const) {
-      const options = { ...createBaseOptions(), viewMode };
-      const upEvent = makeKeyEvent({ key: 'ArrowUp' });
-      const downEvent = makeKeyEvent({ key: 'ArrowDown' });
+  it('scrolls current view on ArrowUp and ArrowDown in transcript view', () => {
+    const options = { ...createBaseOptions(), viewMode: 'transcript' as const };
+    const upEvent = makeKeyEvent({ key: 'ArrowUp' });
+    const downEvent = makeKeyEvent({ key: 'ArrowDown' });
 
-      handleFullscreenKeyDown(upEvent, options);
-      expect(options.onScrollCurrentView).toHaveBeenCalledWith(-1);
-      expect(options.onPrevHighlight).not.toHaveBeenCalled();
+    handleFullscreenKeyDown(upEvent, options);
+    expect(options.onScrollCurrentView).toHaveBeenCalledWith(-1);
+    expect(options.onPrevHighlight).not.toHaveBeenCalled();
 
-      handleFullscreenKeyDown(downEvent, options);
-      expect(options.onScrollCurrentView).toHaveBeenCalledWith(1);
-      expect(options.onNextHighlight).not.toHaveBeenCalled();
-    }
+    handleFullscreenKeyDown(downEvent, options);
+    expect(options.onScrollCurrentView).toHaveBeenCalledWith(1);
+    expect(options.onNextHighlight).not.toHaveBeenCalled();
   });
 
   it('preserves direct number key seek (1-9) in summary view', () => {
@@ -246,5 +244,102 @@ describe('handleFullscreenKeyDown - unified arrow scrolling and highlight jumps'
     const handledJ = handleFullscreenKeyDown(eventJ, options);
     expect(handledJ).toBe(true);
     expect(options.onNextHighlight).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('handleFullscreenKeyDown - community keyboard selection', () => {
+  const communityOptions = () => ({
+    isOpen: true,
+    viewMode: 'community' as const,
+    settings: DEFAULT_SETTINGS,
+    isShortcutHelpOpen: false,
+    onCommunitySelect: vi.fn((_direction: -1 | 1) => true),
+    onToggleCommunityReplies: vi.fn(() => true),
+    onScrollCurrentView: vi.fn(),
+  });
+
+  it('selects comments with arrows and consumes the key', () => {
+    const options = communityOptions();
+    const up = makeKeyEvent({ key: 'ArrowUp' });
+    const down = makeKeyEvent({ key: 'ArrowDown' });
+
+    expect(handleFullscreenKeyDown(up, options)).toBe(true);
+    expect(options.onCommunitySelect).toHaveBeenCalledWith(-1);
+    expect(up.preventDefault).toHaveBeenCalled();
+    expect(up.stopImmediatePropagation).toHaveBeenCalled();
+
+    expect(handleFullscreenKeyDown(down, options)).toBe(true);
+    expect(options.onCommunitySelect).toHaveBeenCalledWith(1);
+    expect(options.onScrollCurrentView).not.toHaveBeenCalled();
+  });
+
+  it('still consumes arrows with no comments so B站 volume is unchanged', () => {
+    const options = {
+      ...communityOptions(),
+      onCommunitySelect: vi.fn(() => false),
+    };
+    const event = makeKeyEvent({ key: 'ArrowDown' });
+
+    expect(handleFullscreenKeyDown(event, options)).toBe(true);
+    expect(options.onCommunitySelect).toHaveBeenCalledWith(1);
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(options.onScrollCurrentView).not.toHaveBeenCalled();
+  });
+
+  it('uses the quotes binding to toggle all replies of the selected comment', () => {
+    const options = communityOptions();
+    const event = makeKeyEvent({ key: 'o' });
+
+    expect(handleFullscreenKeyDown(event, options)).toBe(true);
+    expect(options.onToggleCommunityReplies).toHaveBeenCalledTimes(1);
+    expect(event.preventDefault).toHaveBeenCalled();
+  });
+
+  it('does not consume O when the selected comment has no replies', () => {
+    const options = {
+      ...communityOptions(),
+      onToggleCommunityReplies: vi.fn(() => false),
+    };
+    const event = makeKeyEvent({ key: 'o' });
+
+    expect(handleFullscreenKeyDown(event, options)).toBe(false);
+    expect(options.onToggleCommunityReplies).toHaveBeenCalledTimes(1);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it('respects a custom quotes binding', () => {
+    const options = {
+      ...communityOptions(),
+      settings: { ...DEFAULT_SETTINGS, shortcutToggleQuotes: 'Alt+Q' },
+    };
+    const wrong = makeKeyEvent({ key: 'o' });
+    const custom = makeKeyEvent({ key: 'q', altKey: true });
+
+    expect(handleFullscreenKeyDown(wrong, options)).toBe(false);
+    expect(handleFullscreenKeyDown(custom, options)).toBe(true);
+    expect(options.onToggleCommunityReplies).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not take arrows while typing, help is open, or a modifier is held', () => {
+    const typing = makeKeyEvent({ key: 'ArrowDown' });
+    typing.composedPath = () =>
+      [{ tagName: 'INPUT', isContentEditable: false }] as unknown as EventTarget[];
+    const options = communityOptions();
+    expect(handleFullscreenKeyDown(typing, options)).toBe(false);
+    expect(options.onCommunitySelect).not.toHaveBeenCalled();
+    const helpOpen = communityOptions();
+    helpOpen.isShortcutHelpOpen = true;
+    const helpEvent = makeKeyEvent({ key: 'ArrowDown' });
+    expect(handleFullscreenKeyDown(helpEvent, helpOpen)).toBe(true);
+    expect(helpOpen.onCommunitySelect).not.toHaveBeenCalled();
+    expect(helpOpen.onScrollCurrentView).toHaveBeenCalledWith(1);
+
+    for (const modifier of ['ctrlKey', 'altKey', 'shiftKey', 'metaKey'] as const) {
+      const modified = communityOptions();
+      const event = makeKeyEvent({ key: 'ArrowDown', [modifier]: true });
+      expect(handleFullscreenKeyDown(event, modified)).toBe(true);
+      expect(modified.onCommunitySelect).not.toHaveBeenCalled();
+      expect(modified.onScrollCurrentView).toHaveBeenCalledWith(1);
+    }
   });
 });

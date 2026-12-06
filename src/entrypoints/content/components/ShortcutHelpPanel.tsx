@@ -82,9 +82,8 @@ export const ShortcutHelpPanel: React.FC<ShortcutHelpPanelProps> = ({
         }`}
       >
         <p>· Enter / Space：激活当前聚焦的按钮或卡片</p>
-        <p>· Tab / Shift+Tab：HUD 展开时切换视图</p>
-
-        <p>· ↑ / ↓：HUD 展开时由 HUD 接管（要点视图导航亮点，其他视图滚动内容），收起时保留 B 站音量控制</p>
+        <p>· Tab / Shift+Tab：HUD 展开时按「AI 要点 → 社区精选 → 全文字幕」顺序循环切换视图</p>
+        <p>· ↑ / ↓：要点 / 字幕视图滚动内容；社区视图上下选中评论（O 展开 / 收起所选评论的全部回复）。HUD 收起时仍由 B 站控制音量</p>
         <p>· Esc：先关闭本帮助，再按可关闭整个 HUD</p>
         <p>· 设置中把任意快捷键留空即可禁用该项</p>
       </div>
