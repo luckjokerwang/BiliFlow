@@ -314,22 +314,22 @@ export const HUDHeader = React.memo<HUDHeaderProps>(
         )}
 
         <div className="px-3.5 pb-2.5 flex items-center gap-1">
-          {(['summary', 'transcript', 'community'] as const).map((mode) => {
+          {(['summary', 'community', 'transcript'] as const).map((mode) => {
             const isActive = viewMode === mode;
             const label =
               mode === 'summary'
                 ? '⚡ AI 精读要点'
-                : mode === 'transcript'
-                ? '📜 全文字幕心流'
-                : '💬 社区精选';
+                : mode === 'community'
+                ? '💬 社区精选'
+                : '📜 全文字幕心流';
             return (
               <button
                 key={mode}
                 type="button"
                 onClick={() => onViewModeChange(mode)}
                 aria-pressed={isActive}
-                aria-keyshortcuts={mode === 'summary' ? '[' : ']'}
-                title={`${label} · 按 ${displayShortcut('prevView')} / ${displayShortcut('nextView')} 切换视图`}
+                aria-keyshortcuts="Tab [ ]"
+                title={`${label} · Tab / Shift+Tab 循环视图 · ${displayShortcut('prevView')} / ${displayShortcut('nextView')} 前后切换`}
                 className={`flex-1 min-w-0 px-1.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'bg-sky-500 text-white'

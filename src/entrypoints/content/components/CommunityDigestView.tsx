@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import {
   AlertCircle,
   ChevronDown,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { CommunityDigest } from '../../../types';
 import { formatSeconds } from '../../../utils/timeParser';
+import { alignElementInViewport } from '../../../utils/scrollPositioning';
 
 export interface CommunityDigestViewProps {
   isDark: boolean;
@@ -18,8 +19,12 @@ export interface CommunityDigestViewProps {
   error: string | null;
   onRetry: () => void;
   listRef?: React.RefObject<HTMLDivElement>;
-
-
+  selectedIndex: number;
+  expandedReplyIds: Set<string>;
+  onSelectComment: (index: number) => void;
+  onToggleReplies: (commentId: string) => void;
+  /** Increments only on keyboard selection; used to move DOM focus to the row. */
+  keyboardFocusTick?: number;
   onSeek: (seconds: number) => void;
 }
 
@@ -31,20 +36,31 @@ export const CommunityDigestView: React.FC<CommunityDigestViewProps> = ({
   onRetry,
   onSeek,
   listRef,
+  selectedIndex,
+  expandedReplyIds,
+  onSelectComment,
+  onToggleReplies,
+  keyboardFocusTick = 0,
 }) => {
-  const [expandedReplyIds, setExpandedReplyIds] = useState<Set<string>>(new Set());
+  const innerListRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = listRef ?? innerListRef;
+  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const focusedTickRef = useRef(keyboardFocusTick);
 
-  const toggleSubReplies = (commentId: string) => {
-    setExpandedReplyIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(commentId)) {
-        next.delete(commentId);
-      } else {
-        next.add(commentId);
+
+  // 键盘选中后让选中评论滚入视野；无 player seek。
+  useEffect(() => {
+    const container = scrollRef.current;
+    const row = rowRefs.current[selectedIndex];
+    if (!container || !row) return;
+    alignElementInViewport(container, row, { behavior: 'smooth', onlyIfOutside: true });
+    if (keyboardFocusTick !== focusedTickRef.current) {
+      focusedTickRef.current = keyboardFocusTick;
+      if (!row.contains(document.activeElement)) {
+        row.focus({ preventScroll: true });
       }
-      return next;
-    });
-  };
+    }
+  }, [selectedIndex, scrollRef, digest, keyboardFocusTick]);
 
   if (loading && !digest) {
     return (
@@ -86,7 +102,7 @@ export const CommunityDigestView: React.FC<CommunityDigestViewProps> = ({
     : 'bg-slate-50 border-slate-200 text-slate-800';
 
   return (
-    <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto space-y-4">
+    <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto space-y-4">
       <section className={`p-3 rounded-xl border ${panelClass}`}>
         <div className="flex items-center justify-between text-xs font-semibold mb-2">
           <span className="flex items-center gap-1.5">
@@ -103,11 +119,36 @@ export const CommunityDigestView: React.FC<CommunityDigestViewProps> = ({
         {digest.comments.length === 0 ? (
           <p className="text-xs opacity-60">暂无可用评论</p>
         ) : (
-          <div className="space-y-2">
-            {digest.comments.map((comment) => (
+          <div className="space-y-2" role="listbox" aria-label="热门评论">
+            {digest.comments.map((comment, index) => {
+              const isSelected = index === selectedIndex;
+              const isExpanded = expandedReplyIds.has(comment.id);
+              return (
               <div
                 key={comment.id}
-                className="p-2.5 rounded-lg bg-black/10 space-y-1.5"
+                ref={(el) => { rowRefs.current[index] = el; }}
+                data-community-index={index}
+                role="option"
+                aria-selected={isSelected}
+                aria-current={isSelected ? 'true' : undefined}
+                tabIndex={0}
+                onClick={(e) => {
+                  // 只把「点在评论本体上」当成选中；按钮、可选文本、楼中楼都不误选。
+                  const target = e.target as HTMLElement;
+                  if (target.closest('button')) return;
+                  if (target.closest('[data-community-replies]')) return;
+                  if (window.getSelection()?.toString()) return;
+                  onSelectComment(index);
+                }}
+                className={`p-2.5 rounded-lg space-y-1.5 outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60 ${
+                  isSelected
+                    ? isDark
+                      ? 'bg-sky-500/25 border-l-2 border-l-sky-400 text-sky-100 font-medium'
+                      : 'bg-sky-100 border-l-2 border-l-sky-500 text-sky-950 font-medium'
+                    : isDark
+                    ? 'bg-black/10 hover:bg-slate-800/80'
+                    : 'bg-slate-50 hover:bg-slate-100'
+                }`}
               >
                 <div className="flex items-center gap-1.5 text-xs opacity-75">
                   <span className="text-xs font-semibold">{comment.author}</span>
@@ -126,14 +167,18 @@ export const CommunityDigestView: React.FC<CommunityDigestViewProps> = ({
                   {comment.replyCount > 0 && comment.subReplies && comment.subReplies.length > 0 ? (
                     <button
                       type="button"
-                      onClick={() => toggleSubReplies(comment.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!isSelected) onSelectComment(index);
+                        onToggleReplies(comment.id);
+                      }}
                       className="inline-flex items-center gap-1 hover:text-sky-400 transition-colors cursor-pointer select-none text-[11px]"
                     >
                       <span>
                         共 {comment.replyCount} 条回复 ·{' '}
-                        {expandedReplyIds.has(comment.id) ? '收起' : '展开查看'}
+                        {isExpanded ? '收起' : '展开查看'}
                       </span>
-                      {expandedReplyIds.has(comment.id) ? (
+                      {isExpanded ? (
                         <ChevronUp className="w-2.5 h-2.5" />
                       ) : (
                         <ChevronDown className="w-2.5 h-2.5" />
@@ -144,10 +189,12 @@ export const CommunityDigestView: React.FC<CommunityDigestViewProps> = ({
                   )}
                 </div>
 
-                {expandedReplyIds.has(comment.id) &&
+                {isExpanded &&
                   comment.subReplies &&
                   comment.subReplies.length > 0 && (
                     <div
+                      data-community-replies
+                      onClick={(e) => e.stopPropagation()}
                       className={`mt-2 pl-2.5 ml-1 border-l-2 ${
                         isDark
                           ? 'border-sky-500/30 bg-black/20 text-slate-300'
@@ -170,7 +217,8 @@ export const CommunityDigestView: React.FC<CommunityDigestViewProps> = ({
                     </div>
                   )}
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

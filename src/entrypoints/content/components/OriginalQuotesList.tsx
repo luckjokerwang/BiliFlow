@@ -39,7 +39,7 @@ export const OriginalQuotesList: React.FC<OriginalQuotesListProps> = ({
 
   return (
     <div
-      className={`mt-2 p-2.5 rounded-xl border text-[11px] space-y-1.5 transition-all select-text ${
+      className={`mt-3 p-3 rounded-xl border text-[11px] space-y-2 transition-all select-text ${
         isDark
           ? 'bg-slate-900/90 border-slate-700/60 text-slate-300'
           : 'bg-slate-100/90 border-slate-200 text-slate-700'
@@ -47,7 +47,7 @@ export const OriginalQuotesList: React.FC<OriginalQuotesListProps> = ({
       onClick={(e) => e.stopPropagation()}
     >
       {/* Header Info */}
-      <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pb-1 border-b border-slate-700/30">
+      <div className="flex items-center justify-between gap-1 flex-wrap text-[11px] font-mono text-slate-400 pb-1.5 border-b border-slate-700/30">
         <span className="flex items-center gap-1 text-sky-400 font-medium">
           <Quote className="w-2.5 h-2.5" />
           <span>原文字幕依据 ({quotes.length} 段)</span>
@@ -63,7 +63,7 @@ export const OriginalQuotesList: React.FC<OriginalQuotesListProps> = ({
       {/* Quotes Scrollable Container with centered active positioning */}
       <div
         ref={containerRef}
-        className="relative space-y-1 max-h-[210px] overflow-y-auto pr-1"
+        className="relative space-y-1.5 max-h-[240px] overflow-y-auto pr-1"
       >
         {quotes.map((quote, qIdx) => {
           const isQuoteActive = activeQuoteIndex === qIdx;
@@ -80,7 +80,7 @@ export const OriginalQuotesList: React.FC<OriginalQuotesListProps> = ({
                   onSeekQuote(quote.timestamp);
                 }
               }}
-              className={`p-1.5 rounded-lg transition-all flex items-start gap-1.5 cursor-pointer ${
+              className={`p-2 rounded-lg transition-all flex items-start gap-1.5 cursor-pointer ${
                 isQuoteActive
                   ? isDark
                     ? 'bg-sky-500/25 border-l-2 border-l-sky-400 border-y border-y-sky-500/30 border-r border-r-sky-500/30 text-sky-100 font-medium shadow-sm'
@@ -101,7 +101,7 @@ export const OriginalQuotesList: React.FC<OriginalQuotesListProps> = ({
               >
                 {quote.timestampStr}
               </span>
-              <p className="flex-1 text-[11px] leading-relaxed">{quote.content}</p>
+              <p className="flex-1 min-w-0 text-[11px] leading-relaxed break-words">{quote.content}</p>
               {isQuoteActive && (
                 <span className="shrink-0 text-sky-400 animate-pulse mt-0.5" title="正在播放该句">
                   <Volume2 className="w-3.5 h-3.5" />
