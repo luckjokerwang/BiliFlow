@@ -52,7 +52,7 @@ const TranscriptRow = React.memo<TranscriptRowProps>(
             onSeek(timestampSec);
           }
         }}
-        className={`p-2 rounded-lg transition-colors flex items-start gap-2 cursor-pointer select-text ${
+        className={`p-2.5 rounded-lg transition-colors flex items-start gap-2 cursor-pointer select-text ${
           isActive
             ? isDark
               ? 'bg-sky-500/25 border-l-2 border-l-sky-400 text-sky-100 font-medium'
@@ -73,7 +73,7 @@ const TranscriptRow = React.memo<TranscriptRowProps>(
         >
           {timestampStr}
         </span>
-        <p className={`flex-1 min-w-0 leading-relaxed break-words ${
+        <p className={`flex-1 min-w-0 leading-6 break-words ${
           isActive ? 'text-[14px] font-semibold' : 'text-[13px]'
         }`}>
           {content}

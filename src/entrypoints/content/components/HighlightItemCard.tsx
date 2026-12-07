@@ -228,10 +228,10 @@ export const HighlightItemCard = React.memo<HighlightItemCardProps>(({
       {/* Content */}
       <div className="flex-1 min-w-0">
         {/* Header row: title, timestamp & actions */}
-        <div className="flex items-center justify-between gap-1">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-wrap">
             <span
-              className={`font-semibold text-[13px] truncate ${
+              className={`font-semibold text-[13px] min-w-0 break-words leading-snug [overflow-wrap:anywhere] ${
                 isDark ? 'text-white' : 'text-slate-900'
               }`}
             >
@@ -301,10 +301,9 @@ export const HighlightItemCard = React.memo<HighlightItemCardProps>(({
           </div>
         </div>
 
-        {/* AI Key Point */}
         {item.keyPoint && (
           <p
-            className={`text-[13px] mt-1 leading-relaxed ${
+            className={`text-[13px] mt-2 leading-relaxed break-words ${
               isDark ? 'text-slate-300' : 'text-slate-600'
             }`}
           >

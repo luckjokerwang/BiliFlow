@@ -20,15 +20,14 @@ export interface UseFullscreenDetectorProps {
   isShortcutHelpOpen?: boolean;
   onRefresh?: () => void;
   onCopyMarkdown?: () => void;
-  /** @deprecated Arrow keys now smoothly scroll the current view instead of jumping highlights */
-  onPrevHighlightArrow?: () => void;
-  /** @deprecated Arrow keys now smoothly scroll the current view instead of jumping highlights */
-  onNextHighlightArrow?: () => void;
   onSearchTranscript?: () => void;
   onScrollCurrentView?: (direction: -1 | 1) => void;
+  /** 社区视图方向键移动选中评论；无评论时返回 false 让默认滚动行为接管。 */
+  onCommunitySelect?: (direction: -1 | 1) => boolean;
+  /** 社区视图 O 键切换选中评论的全部回复；无可用回复时返回 false。 */
+  onToggleCommunityReplies?: () => boolean;
   hasSummary?: boolean;
 }
-
 export interface UseFullscreenDetectorReturn {
   isFullscreen: boolean;
 }
@@ -87,6 +86,8 @@ export interface HandleFullscreenKeyDownOptions {
   onNextHighlight?: () => void;
   onToggleQuotes?: () => void;
   onNumberKeySeek?: (digit: number) => void;
+  onCommunitySelect?: (direction: -1 | 1) => boolean;
+  onToggleCommunityReplies?: () => boolean;
 }
 
 export function handleFullscreenKeyDown(
@@ -112,6 +113,8 @@ export function handleFullscreenKeyDown(
     onNextHighlight,
     onToggleQuotes,
     onNumberKeySeek,
+    onCommunitySelect,
+    onToggleCommunityReplies,
   } = options;
 
   if (e.key === 'Escape' && isOpen) {
@@ -169,10 +172,37 @@ export function handleFullscreenKeyDown(
     return true;
   }
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-    consumeKey(e);
     const direction: -1 | 1 = e.key === 'ArrowUp' ? -1 : 1;
+    // 社区视图始终接管方向键，避免 B 站播放器调音量；有评论时选中评论，
+    // 无评论时仅消费按键并保留选中状态。打字、帮助面板、带修饰键时保留原行为。
+    if (
+      viewMode === 'community' &&
+      !isShortcutHelpOpen &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.metaKey &&
+      !e.shiftKey
+    ) {
+      onCommunitySelect?.(direction);
+      consumeKey(e);
+      return true;
+    }
+    consumeKey(e);
     onScrollCurrentView?.(direction);
     return true;
+  }
+
+  if (viewMode === 'community') {
+    // O 复用 quotes 绑定：社区视图下切换选中评论的全部回复；无回复时不消费按键。
+    if (
+      !isShortcutHelpOpen &&
+      matchesShortcut(e, resolveShortcut('quotes', settings)) &&
+      onToggleCommunityReplies?.()
+    ) {
+      consumeKey(e);
+      return true;
+    }
+    return false;
   }
 
   if (viewMode === 'transcript') {
@@ -183,7 +213,6 @@ export function handleFullscreenKeyDown(
     }
     return false;
   }
-  if (viewMode !== 'summary') return false;
 
   if (matchesShortcut(e, resolveShortcut('prev', settings))) {
     consumeKey(e);
@@ -237,6 +266,8 @@ export function useFullscreenDetector({
   onCopyMarkdown,
   onSearchTranscript,
   onScrollCurrentView,
+  onCommunitySelect,
+  onToggleCommunityReplies,
   hasSummary = false,
 }: UseFullscreenDetectorProps): UseFullscreenDetectorReturn {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -292,9 +323,10 @@ export function useFullscreenDetector({
         onNextHighlight,
         onToggleQuotes,
         onNumberKeySeek,
+        onCommunitySelect,
+        onToggleCommunityReplies,
       });
     };
-
     const handleKeyUp = (e: KeyboardEvent) => {
       if (!isOpen || isUserTyping(e)) return;
       if (e.key === 'ArrowUp' || e.key === 'ArrowDown') consumeKey(e);
@@ -324,6 +356,8 @@ export function useFullscreenDetector({
     onCopyMarkdown,
     onSearchTranscript,
     onScrollCurrentView,
+    onCommunitySelect,
+    onToggleCommunityReplies,
     hasSummary,
   ]);
 

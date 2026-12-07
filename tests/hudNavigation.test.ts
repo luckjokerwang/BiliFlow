@@ -3,19 +3,41 @@ import {
   getNextHudViewMode,
   calculateHudScrollTop,
   attachHudWheelIsolation,
+  clampCommunitySelection,
+  nextCommunitySelection,
 } from '../src/utils/hudNavigation';
 
 describe('getNextHudViewMode', () => {
-  it('cycles forward summary -> transcript -> community -> summary', () => {
-    expect(getNextHudViewMode('summary', false)).toBe('transcript');
-    expect(getNextHudViewMode('transcript', false)).toBe('community');
-    expect(getNextHudViewMode('community', false)).toBe('summary');
+  it('cycles forward summary -> community -> transcript -> summary', () => {
+    expect(getNextHudViewMode('summary', false)).toBe('community');
+    expect(getNextHudViewMode('community', false)).toBe('transcript');
+    expect(getNextHudViewMode('transcript', false)).toBe('summary');
   });
 
-  it('cycles backward summary -> community -> transcript -> summary', () => {
-    expect(getNextHudViewMode('summary', true)).toBe('community');
-    expect(getNextHudViewMode('community', true)).toBe('transcript');
-    expect(getNextHudViewMode('transcript', true)).toBe('summary');
+  it('cycles backward summary -> transcript -> community -> summary', () => {
+    expect(getNextHudViewMode('summary', true)).toBe('transcript');
+    expect(getNextHudViewMode('transcript', true)).toBe('community');
+    expect(getNextHudViewMode('community', true)).toBe('summary');
+  });
+});
+
+describe('community comment selection', () => {
+  it('clamps a stale index and returns 0 for empty data', () => {
+    expect(clampCommunitySelection(4, 3)).toBe(2);
+    expect(clampCommunitySelection(-1, 3)).toBe(0);
+    expect(clampCommunitySelection(2, 0)).toBe(0);
+  });
+
+  it('moves one comment at a time and stops at the boundaries', () => {
+    expect(nextCommunitySelection(0, 3, 1)).toBe(1);
+    expect(nextCommunitySelection(2, 3, -1)).toBe(1);
+    expect(nextCommunitySelection(0, 3, -1)).toBe(0);
+    expect(nextCommunitySelection(2, 3, 1)).toBe(2);
+  });
+
+  it('keeps selection at 0 with no comments', () => {
+    expect(nextCommunitySelection(2, 0, 1)).toBe(0);
+    expect(nextCommunitySelection(2, 0, -1)).toBe(0);
   });
 });
 

@@ -5,6 +5,8 @@ import { HighlightItem, HudViewMode } from '../../types';
 import {
   attachHudWheelIsolation,
   calculateHudScrollTop,
+  clampCommunitySelection,
+  nextCommunitySelection,
 } from '../../utils/hudNavigation';
 import { alignElementInViewport } from '../../utils/scrollPositioning';
 import {
@@ -47,6 +49,9 @@ export const HudOverlay: React.FC = () => {
   const [viewMode, setViewMode] = useState<HudViewMode>('summary');
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [expandedQuoteIds, setExpandedQuoteIds] = useState<Set<string | number>>(new Set());
+  const [selectedCommentIndex, setSelectedCommentIndex] = useState<number>(0);
+  const [expandedReplyIds, setExpandedReplyIds] = useState<Set<string>>(new Set());
+  const [communityKeyboardFocusTick, setCommunityKeyboardFocusTick] = useState(0);
   const [isShortcutHelpOpen, setIsShortcutHelpOpen] = useState<boolean>(false);
   const hudContainerRef = useRef<HTMLDivElement | null>(null);
   const openButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -349,6 +354,45 @@ export const HudOverlay: React.FC = () => {
     });
   }, [markUserManualAction]);
 
+  // 社区评论键盘选中：无评论时不改选中；有评论时首尾钳制，不循环。
+  const handleCommunitySelect = useCallback(
+    (direction: -1 | 1): boolean => {
+      const count = communityDigest?.comments?.length ?? 0;
+      if (count > 0) {
+        setSelectedCommentIndex((prev) => nextCommunitySelection(prev, count, direction));
+        setCommunityKeyboardFocusTick((tick) => tick + 1);
+      }
+      return count > 0;
+    },
+    [communityDigest]
+  );
+
+  // 点击 / O 共用同一份展开状态：O 仅切换所选评论的全部楼中楼回复。
+  const handleToggleCommunityReplies = useCallback((): boolean => {
+    const comment = communityDigest?.comments?.[selectedCommentIndex];
+    if (!comment?.subReplies?.length) return false;
+    setExpandedReplyIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(comment.id)) next.delete(comment.id);
+      else next.add(comment.id);
+      return next;
+    });
+    return true;
+  }, [communityDigest, selectedCommentIndex]);
+
+  const handleSelectCommunityComment = useCallback((index: number) => {
+    setSelectedCommentIndex(index);
+  }, []);
+
+  const handleToggleReplyById = useCallback((id: string) => {
+    setExpandedReplyIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
   // Copy Markdown to Clipboard (Dual-track with user annotations)
   const handleCopyMarkdown = useCallback(async () => {
     if (!summary) return;
@@ -452,14 +496,25 @@ export const HudOverlay: React.FC = () => {
         handleJump(summary.highlights[targetIndex], targetIndex);
       }
     },
+    onCommunitySelect: handleCommunitySelect,
+    onToggleCommunityReplies: handleToggleCommunityReplies,
   });
 
   // Reset selected index, expanded quotes and view mode when switching videos.
   useEffect(() => {
     setSelectedIndex(0);
     setExpandedQuoteIds(new Set());
+    setSelectedCommentIndex(0);
+    setExpandedReplyIds(new Set());
     setViewMode('summary');
   }, [videoInfo?.bvid, videoInfo?.cid]);
+
+  // 数据到达 / 刷新时钳制选中项，避免索引越界或残留上一次的展开状态。
+  useEffect(() => {
+    const count = communityDigest?.comments?.length ?? 0;
+    setSelectedCommentIndex((prev) => clampCommunitySelection(prev, count));
+    setExpandedReplyIds(new Set());
+  }, [communityDigest]);
 
   // Memoize timeline markers and segments to prevent re-generating fresh object references on every 2s tick
   const timelineMarkers = useMemo(() => {
@@ -776,6 +831,11 @@ export const HudOverlay: React.FC = () => {
                 loading={communityLoading}
                 error={communityError}
                 onRetry={retryCommunity}
+                selectedIndex={selectedCommentIndex}
+                expandedReplyIds={expandedReplyIds}
+                onSelectComment={handleSelectCommunityComment}
+                onToggleReplies={handleToggleReplyById}
+                keyboardFocusTick={communityKeyboardFocusTick}
                 onSeek={(seconds) => {
                   markUserManualAction();
                   seekTo(seconds);
