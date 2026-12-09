@@ -78,6 +78,7 @@ jobs:
 
       - name: Upload and Submit to Firefox Add-ons (AMO)
         uses: browser-actions/release-firefox-addon@v0
+        id: amo
         with:
           addon-id: 'biliflow@luckjokerwang'
           addon-path: ${{ steps.locate_packages.outputs.firefox_zip }}
@@ -87,3 +88,17 @@ jobs:
           release-note: ${{ steps.release_notes.outputs.notes }}
           auth-api-issuer: ${{ secrets.AMO_JWT_ISSUER }}
           auth-api-secret: ${{ secrets.AMO_JWT_SECRET }}
+
+      - name: Summarize partial release status
+        if: always()
+        run: |
+          {
+            echo '## 发布状态摘要'
+            echo
+            echo '- GitHub Release：由独立步骤的退出码决定。'
+            echo "- Firefox Add-ons：${{ steps.amo.outcome }}（失败时本次为部分发布，不代表整体成功）。"
+            echo
+            echo '若 Firefox 上传返回 HTTP 403 且提示 Distribution Agreement / Review Policies，'
+            echo '需账号所有者在 https://addons.mozilla.org/en-US/developers/addon/api/key/ 接受协议后重试；'
+            echo '这不是 JWT 过期。'
+          } >> "$GITHUB_STEP_SUMMARY"
