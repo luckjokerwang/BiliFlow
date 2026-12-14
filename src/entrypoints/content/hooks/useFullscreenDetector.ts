@@ -26,7 +26,6 @@ export interface UseFullscreenDetectorProps {
   onCommunitySelect?: (direction: -1 | 1) => boolean;
   /** 社区视图 O 键切换选中评论的全部回复；无可用回复时返回 false。 */
   onToggleCommunityReplies?: () => boolean;
-  hasSummary?: boolean;
 }
 export interface UseFullscreenDetectorReturn {
   isFullscreen: boolean;
@@ -99,7 +98,6 @@ export function handleFullscreenKeyDown(
     viewMode,
     settings,
     isShortcutHelpOpen = false,
-    hasSummary = false,
     onToggleHelp,
     onClose,
     onToggleOpen,
@@ -156,9 +154,9 @@ export function handleFullscreenKeyDown(
     return true;
   }
   if (matchesShortcut(e, resolveShortcut('copyMarkdown', settings))) {
-    if (!hasSummary) return false;
+    if (!onCopyMarkdown) return false;
     consumeKey(e);
-    onCopyMarkdown?.();
+    onCopyMarkdown();
     return true;
   }
   if (matchesShortcut(e, resolveShortcut('prevView', settings))) {
@@ -268,7 +266,6 @@ export function useFullscreenDetector({
   onScrollCurrentView,
   onCommunitySelect,
   onToggleCommunityReplies,
-  hasSummary = false,
 }: UseFullscreenDetectorProps): UseFullscreenDetectorReturn {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
@@ -309,7 +306,6 @@ export function useFullscreenDetector({
         viewMode,
         settings,
         isShortcutHelpOpen,
-        hasSummary,
         onToggleHelp,
         onClose,
         onToggleOpen,
@@ -358,7 +354,6 @@ export function useFullscreenDetector({
     onScrollCurrentView,
     onCommunitySelect,
     onToggleCommunityReplies,
-    hasSummary,
   ]);
 
   return { isFullscreen };

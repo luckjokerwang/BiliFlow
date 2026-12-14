@@ -83,8 +83,8 @@ export const SHORTCUT_DEFINITIONS: readonly ShortcutDefinition[] = [
   },
   {
     action: 'copyMarkdown',
-    label: '复制 Markdown 笔记',
-    description: '将当前总结与感悟复制为 Markdown 文本。',
+    label: '复制当前视图',
+    description: '复制当前视图为 Markdown：AI 总结与感悟、全文字幕或社区精选评论；空内容时给出提示。',
     settingKey: 'shortcutCopyMarkdown',
     defaultValue: 'Alt+C',
   },
