@@ -1,4 +1,75 @@
-import { VideoSummaryResult } from '../types';
+import type { UserAnnotation, VideoStudyNote } from '../types/biliNote';
+import type { CommunityCommentItem, CommunityDigest } from '../types/community';
+import type { BiliRawSubtitleItem, HudViewMode, VideoSummaryResult } from '../types';
+import { formatStudyNoteToMarkdown } from './biliNoteFormatter';
+import { formatSeconds } from './timeParser';
+
+export interface CurrentViewMarkdownData {
+  summary: VideoSummaryResult | null;
+  annotations: UserAnnotation[];
+  title: string;
+  subtitles: BiliRawSubtitleItem[];
+  communityDigest: CommunityDigest | null;
+}
+
+export function formatTranscriptAsMarkdown(
+  title: string,
+  subtitles: BiliRawSubtitleItem[]
+): string {
+  const items = subtitles
+    .filter((item) => item.content.trim())
+    .slice()
+    .sort((a, b) => a.from - b.from);
+  if (items.length === 0) return '';
+
+  const lines = [`# ${title || '视频'} · 全文字幕`, ''];
+  items.forEach((item) => {
+    lines.push(`- [${formatSeconds(item.from)}] ${item.content.trim()}`);
+  });
+  return lines.join('\n');
+}
+
+export function formatCommunityAsMarkdown(
+  title: string,
+  comments: CommunityCommentItem[]
+): string {
+  if (comments.length === 0) return '';
+
+  const lines = [`# ${title || '视频'} · 社区精选评论`, ''];
+  const appendComment = (comment: CommunityCommentItem, depth: number) => {
+    const indent = '  '.repeat(depth);
+    lines.push(`${indent}- **${comment.author}** · ${comment.likeCount} 赞`);
+    lines.push(`${indent}  ${comment.content.trim()}`);
+    comment.subReplies?.forEach((reply) => appendComment(reply, depth + 1));
+  };
+  comments.forEach((comment) => appendComment(comment, 0));
+  return lines.join('\n');
+}
+
+/** 只格式化当前视图的数据；任一视图为空时绝不回退到其他视图。 */
+export function formatCurrentViewAsMarkdown(
+  viewMode: HudViewMode,
+  data: CurrentViewMarkdownData
+): string {
+  if (viewMode === 'transcript') {
+    return formatTranscriptAsMarkdown(data.title, data.subtitles);
+  }
+  if (viewMode === 'community') {
+    return formatCommunityAsMarkdown(data.title, data.communityDigest?.comments ?? []);
+  }
+  if (!data.summary) return '';
+  if (data.annotations.length > 0) {
+    const note: VideoStudyNote = {
+      bvid: data.summary.bvid,
+      cid: data.summary.cid,
+      title: data.summary.title,
+      summary: data.summary,
+      annotations: data.annotations,
+    };
+    return formatStudyNoteToMarkdown(note);
+  }
+  return formatSummaryAsMarkdown(data.summary);
+}
 
 /**
  * Formats a VideoSummaryResult into rich GitHub-flavored Markdown

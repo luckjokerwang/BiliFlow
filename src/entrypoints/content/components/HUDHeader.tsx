@@ -21,6 +21,7 @@ export interface HUDHeaderProps {
   isFallbackUsed?: boolean;
   usedModel?: string;
   hasSummary?: boolean;
+  hasCopyableContent?: boolean;
   viewMode: HudViewMode;
   categoryLabel?: string | null;
 
@@ -28,7 +29,7 @@ export interface HUDHeaderProps {
   onRefresh: () => void;
   onOpenOptions: () => void;
   onClose: () => void;
-  onCopyMarkdown?: () => void;
+  onCopyMarkdown?: () => void | Promise<boolean>;
   onToggleHelp: () => void;
 
   helpTriggerRef?: React.RefObject<HTMLButtonElement | null>;
@@ -60,6 +61,7 @@ export const HUDHeader = React.memo<HUDHeaderProps>(
     isFallbackUsed,
     usedModel,
     hasSummary,
+    hasCopyableContent,
     onViewModeChange,
     categoryLabel,
     onOpenOptions,
@@ -93,9 +95,9 @@ export const HUDHeader = React.memo<HUDHeaderProps>(
       [viewMode]
     );
 
-    const handleCopy = () => {
-      onCopyMarkdown?.();
-      showFeedback('copy');
+    const handleCopy = async () => {
+      const copied = await onCopyMarkdown?.();
+      if (copied !== false) showFeedback('copy');
     };
 
     const handleExportNote = () => {
@@ -116,6 +118,12 @@ export const HUDHeader = React.memo<HUDHeaderProps>(
         : viewMode === 'transcript'
         ? '重新加载全文字幕'
         : '重新提炼视频';
+    const copyLabel =
+      viewMode === 'community'
+        ? '复制当前评论'
+        : viewMode === 'transcript'
+        ? '复制当前字幕'
+        : '一键复制 Markdown 笔记';
 
     /** 1.5s 就地反馈胶囊，不依赖全局 Toast。 */
     const feedbackPill = (action: HeaderFeedbackAction) =>
@@ -217,7 +225,7 @@ export const HUDHeader = React.memo<HUDHeaderProps>(
                 {feedbackPill('note')}
               </button>
             )}
-            {hasSummary && !loading && onCopyMarkdown && (
+            {hasCopyableContent && !loading && onCopyMarkdown && (
               <button
                 type="button"
                 onClick={handleCopy}
@@ -228,8 +236,12 @@ export const HUDHeader = React.memo<HUDHeaderProps>(
                     ? 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
                     : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
                 }`}
-                title="一键复制 Markdown 笔记 (兼容 B 站评论区)"
-                aria-label="一键复制 Markdown 笔记"
+                title={
+                  viewMode === 'summary'
+                    ? '一键复制 Markdown 笔记 (兼容 B 站评论区)'
+                    : `${copyLabel}为 Markdown (${displayShortcut('copyMarkdown')})`
+                }
+                aria-label={copyLabel}
               >
                 {feedback?.action === 'copy' ? (
                   <Check className="w-3.5 h-3.5 text-emerald-500" />

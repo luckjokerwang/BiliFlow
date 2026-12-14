@@ -172,6 +172,37 @@ describe('validateShortcutBinding', () => {
   });
 });
 
+describe('handleFullscreenKeyDown - view-scoped copy', () => {
+  it.each(['summary', 'transcript', 'community'] as const)(
+    'dispatches the shared copy callback in %s view',
+    (viewMode) => {
+      const options = {
+        isOpen: true,
+        viewMode,
+        settings: DEFAULT_SETTINGS,
+        onCopyMarkdown: vi.fn(),
+      };
+      const event = makeKeyEvent({ key: 'c', code: 'KeyC', altKey: true });
+      expect(handleFullscreenKeyDown(event, options)).toBe(true);
+      expect(options.onCopyMarkdown).toHaveBeenCalledTimes(1);
+      expect(event.preventDefault).toHaveBeenCalled();
+    }
+  );
+
+  it('dispatches copy even when the current view is empty so the caller can show its empty-state toast', () => {
+    const options = {
+      isOpen: true,
+      viewMode: 'community' as const,
+      settings: DEFAULT_SETTINGS,
+      hasSummary: false,
+      onCopyMarkdown: vi.fn(),
+    };
+    const event = makeKeyEvent({ key: 'c', code: 'KeyC', altKey: true });
+    expect(handleFullscreenKeyDown(event, options)).toBe(true);
+    expect(options.onCopyMarkdown).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('handleFullscreenKeyDown - unified arrow scrolling and highlight jumps', () => {
   const createBaseOptions = () => ({
     isOpen: true,

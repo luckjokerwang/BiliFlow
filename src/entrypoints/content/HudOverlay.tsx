@@ -18,8 +18,9 @@ import {
   cleanupPlayerInjections,
 } from '../../utils/playerInjector';
 import {
-  formatSummaryAsMarkdown,
+  formatCurrentViewAsMarkdown,
   copyTextToClipboard,
+  type CurrentViewMarkdownData,
 } from '../../utils/exportUtils';
 import { resolveShortcut } from '../../utils/shortcutDefinitions';
 import { shouldShowHudCloseHint } from '../../utils/hudCloseHint';
@@ -393,29 +394,60 @@ export const HudOverlay: React.FC = () => {
     });
   }, []);
 
-  // Copy Markdown to Clipboard (Dual-track with user annotations)
-  const handleCopyMarkdown = useCallback(async () => {
-    if (!summary) return;
-    let md = '';
-    if (annotations.length > 0) {
-      md = formatStudyNoteToMarkdown({
-        bvid: summary.bvid,
-        cid: summary.cid,
-        title: summary.title,
-        summary,
-        annotations,
-      });
-    } else {
-      md = formatSummaryAsMarkdown(summary);
+  const currentViewLoading =
+    viewMode === 'community'
+      ? communityLoading
+      : viewMode === 'transcript'
+      ? transcriptLoading
+      : loading;
+  const copyMarkdownData = useMemo<CurrentViewMarkdownData>(
+    () => ({
+      summary,
+      annotations,
+      title: videoInfo?.title || summary?.title || '',
+      subtitles,
+      communityDigest,
+    }),
+    [summary, annotations, videoInfo?.title, subtitles, communityDigest]
+  );
+  const currentViewMarkdown = useMemo(
+    () => formatCurrentViewAsMarkdown(viewMode, copyMarkdownData),
+    [viewMode, copyMarkdownData]
+  );
+
+  // 按钮与 Alt+C 共用当前视图快照，空视图不读取 summary 兜底。
+  const handleCopyMarkdown = useCallback(async (): Promise<boolean> => {
+    if (!currentViewMarkdown) {
+      const label =
+        viewMode === 'community' ? '社区精选评论' : viewMode === 'transcript' ? '全文字幕' : 'AI 总结';
+      showToast(
+        currentViewLoading
+          ? `${label}正在加载，请稍后再复制`
+          : `当前${label}暂无内容可复制`
+      );
+      return false;
     }
 
-    const ok = await copyTextToClipboard(md);
+    const ok = await copyTextToClipboard(currentViewMarkdown);
     if (ok) {
-      showToast('已复制 Markdown 笔记到剪贴板 (含个人思考与引用)');
+      const label =
+        viewMode === 'community' ? '社区精选评论' : viewMode === 'transcript' ? '全文字幕' : 'Markdown 笔记';
+      showToast(
+        viewMode === 'summary' && annotations.length > 0
+          ? '已复制 Markdown 笔记到剪贴板 (含个人思考与引用)'
+          : `已复制${label}到剪贴板`
+      );
     } else {
       showToast('复制失败，请检查浏览器剪贴板权限');
     }
-  }, [summary, annotations, showToast]);
+    return ok;
+  }, [
+    currentViewMarkdown,
+    currentViewLoading,
+    viewMode,
+    annotations.length,
+    showToast,
+  ]);
 
   // 刷新/重新生成当前视图；按当前视图 loading 状态拒绝重入。
   const handleRefreshCurrentView = useCallback(() => {
@@ -465,7 +497,6 @@ export const HudOverlay: React.FC = () => {
       );
     },
 
-    hasSummary: Boolean(summary?.highlights?.length),
     onQuickNote: quickCapture,
     onPrevHighlight: () => {
       if (!summary?.highlights || summary.highlights.length === 0) return;
@@ -651,7 +682,7 @@ export const HudOverlay: React.FC = () => {
             }
             isFallbackUsed={summary?.isFallbackUsed}
             usedModel={summary?.usedModel}
-            hasSummary={Boolean(summary?.highlights?.length)}
+            hasCopyableContent={Boolean(currentViewMarkdown)}
             viewMode={viewMode}
             categoryLabel={videoInfo?.category?.label ?? null}
             onViewModeChange={setViewMode}

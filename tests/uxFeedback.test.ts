@@ -147,6 +147,7 @@ describe('HUDHeader 按钮就地微反馈', () => {
     isDark: true,
     loading: false,
     hasSummary: true,
+    hasCopyableContent: true,
     viewMode: 'summary',
     onViewModeChange: noop,
     onRefresh: noop,
@@ -163,6 +164,25 @@ describe('HUDHeader 按钮就地微反馈', () => {
     expect(html).toContain('aria-label="导入整篇笔记至 B站官方笔记"');
     expect(html).toContain('aria-label="重新提炼视频"');
     expect(html).not.toContain('data-testid="header-feedback-copy"');
+  });
+
+  it('uses view-scoped copy labels and hides the button when the current view is empty', () => {
+    const transcript = renderToString(React.createElement(HUDHeader, {
+      ...baseProps, viewMode: 'transcript',
+    }));
+    expect(transcript).toContain('aria-label="复制当前字幕"');
+    expect(transcript).toContain('title="复制当前字幕为 Markdown (Alt+C)"');
+
+    const community = renderToString(React.createElement(HUDHeader, {
+      ...baseProps, viewMode: 'community',
+    }));
+    expect(community).toContain('aria-label="复制当前评论"');
+    expect(community).toContain('title="复制当前评论为 Markdown (Alt+C)"');
+
+    const empty = renderToString(React.createElement(HUDHeader, {
+      ...baseProps, viewMode: 'community', hasCopyableContent: false,
+    }));
+    expect(empty).not.toContain('aria-label="复制当前评论"');
   });
 
   it('maps feedback labels per action and view mode', () => {
