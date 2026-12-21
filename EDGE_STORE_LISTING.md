@@ -1,6 +1,6 @@
 # ⚡ BiliFlow (极速心流) — Microsoft Edge Add-ons 商店上架资料
 
-**文档版本**：v2.5.0
+**文档版本**：v2.5.1
 
 > 功能描述来源：`STORE_COPY.md`。本文件只保留 Edge 特有字段与后台操作步骤，功能变化请先改 `STORE_COPY.md`，再同步中英详细描述。
 

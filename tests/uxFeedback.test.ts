@@ -253,6 +253,6 @@ describe('Popup 快捷开关反馈与版本展示', () => {
     const headerHtml = renderToString(
       React.createElement(OptionsHeader, { isDark: true, onToggleTheme: noop, savedToast: null })
     );
-    expect(headerHtml).toContain('v2.5.0');
+    expect(headerHtml).toContain('v2.5.1');
   });
 });
