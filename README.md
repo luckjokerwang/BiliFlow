@@ -6,7 +6,7 @@
 
 ### 无需鼠标、不占屏幕 · 键盘流一键呼出 HUD，直达亮点的 B 站 AI 助手
 
-[![Version](https://img.shields.io/badge/version-2.5.0-00AEEC.svg?style=flat-square)](https://github.com/luckjokerwang/BiliFlow/releases)
+[![Version](https://img.shields.io/badge/version-2.5.1-00AEEC.svg?style=flat-square)](https://github.com/luckjokerwang/BiliFlow/releases)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-blue.svg?style=flat-square)](https://developer.chrome.com/docs/extensions/mv3/)
 [![Firefox Add-on](https://img.shields.io/badge/Firefox-AMO%20Available-orange.svg?style=flat-square)](https://addons.mozilla.org/zh-CN/firefox/addon/biliflow/)
 [![License](https://img.shields.io/badge/license-MIT-emerald.svg?style=flat-square)](LICENSE)
@@ -17,7 +17,7 @@
 
 ---
 
-![BiliFlow v2.5.0 首屏：三视图 HUD、进度条发光打点与并排 AI 卡片](assets/screenshots/screenshot-hero-1440x900.png)
+![BiliFlow v2.5.1 首屏：三视图 HUD、进度条发光打点与并排 AI 卡片](assets/screenshots/screenshot-hero-1440x900.png)
 
 ## 🎯 3 秒看懂：为什么是 BiliFlow？
 
